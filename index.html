@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios Gerenciais - Gestão Certa</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #003366;
+      color: white;
+      padding: 15px 0;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #003366;
+      margin-bottom: 15px;
+    }
+
+    .filtros {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+      gap: 10px;
+    }
+
+    .filtros input {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      background-color: #003366;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #0055aa;
+    }
+
+    canvas {
+      width: 100%;
+      margin-top: 15px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    th {
+      background-color: #003366;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>Relatórios Gerenciais - Gestão Certa</header>
+
+  <div class="container">
+    <h2>Filtros</h2>
+    <div class="filtros">
+      <div>
+        <label for="dataInicio">Data inicial:</label>
+        <input type="date" id="dataInicio">
+      </div>
+      <div>
+        <label for="dataFim">Data final:</label>
+        <input type="date" id="dataFim">
+      </div>
+      <button onclick="gerarRelatorio()">Gerar Relatório</button>
+    </div>
+
+    <h2>Vendas por Mês</h2>
+    <canvas id="graficoVendas"></canvas>
+
+    <h2>Produtos Mais Vendidos</h2>
+    <canvas id="graficoProdutos"></canvas>
+
+    <h2>Estoque Baixo</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Categoria</th>
+          <th>Quantidade</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaEstoque">
+        <tr><td colspan="3">Carregando...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    let graficoVendasObj;
+    let graficoProdutosObj;
+
+    function gerarRelatorio() {
+      // Dados de vendas fictícios
+      const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun"];
+      const vendas = [1200, 1800, 900, 2200, 2700, 3100];
+
+      // Gráfico de vendas
+      const ctxVendas = document.getElementById("graficoVendas").getContext("2d");
+      if (graficoVendasObj) graficoVendasObj.destroy();
+      graficoVendasObj = new Chart(ctxVendas, {
+        type: "bar",
+        data: { labels: meses, datasets: [{ label: "Vendas (R$)", data: vendas, backgroundColor: "#003366" }] },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+
+      // Gráfico de produtos mais vendidos (fictício)
+      const produtos = ["Coca-Cola", "Arroz", "Feijão", "Sabão", "Biscoito"];
+      const quantidades = [50, 40, 30, 25, 20];
+
+      const ctxProdutos = document.getElementById("graficoProdutos").getContext("2d");
+      if (graficoProdutosObj) graficoProdutosObj.destroy();
+      graficoProdutosObj = new Chart(ctxProdutos, {
+        type: "pie",
+        data: { labels: produtos, datasets: [{ data: quantidades, backgroundColor: ["#003366","#0055aa","#0077cc","#3399ff","#66b2ff"] }] },
+        options: { responsive: true }
+      });
+
+      // Puxando produtos cadastrados em outra tela via localStorage
+      const produtosCadastrados = JSON.parse(localStorage.getItem("produtos")) || [];
+
+      // Filtra apenas produtos com estoque baixo (<= 5)
+      const estoqueBaixo = produtosCadastrados.filter(p => p.qtd <= 5);
+
+      // Preenche a tabela
+      const tabela = document.getElementById("tabelaEstoque");
+      if(estoqueBaixo.length === 0){
+        tabela.innerHTML = `<tr><td colspan="3">Nenhum produto com estoque baixo</td></tr>`;
+      } else {
+        tabela.innerHTML = estoqueBaixo.map(e => `
+          <tr>
+            <td>${e.nome}</td>
+            <td>${e.categoria}</td>
+            <td>${e.qtd}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    // Gera relatório automaticamente ao abrir a página
+    window.onload = gerarRelatorio;
+  </script>
+</body>
+</html>
